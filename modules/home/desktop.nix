@@ -442,6 +442,43 @@ in {
     tray      = "auto";
   };
 
+  # ── GTK ──────────────────────────────────────────────────────────────────────
+  # adw-gtk3 makes GTK3 honour libadwaita's named colours, so one css covers both.
+
+  gtk = let
+    css = ''
+      @define-color accent_color #${c.amber};
+      @define-color accent_bg_color #${c.amber};
+      @define-color accent_fg_color #${c.bg};
+      @define-color window_bg_color #${c.bg};
+      @define-color window_fg_color #${c.fg};
+      @define-color view_bg_color #${c.bg};
+      @define-color view_fg_color #${c.fg};
+      @define-color headerbar_bg_color #${c.bgAlt};
+      @define-color headerbar_fg_color #${c.fg};
+      @define-color headerbar_backdrop_color #${c.bgAlt};
+      @define-color sidebar_bg_color #${c.bgAlt};
+      @define-color sidebar_backdrop_color #${c.bgAlt};
+      @define-color sidebar_fg_color #${c.fg};
+      @define-color card_bg_color #${c.bgAlt};
+      @define-color card_fg_color #${c.fg};
+      @define-color popover_bg_color #${c.bgAlt};
+      @define-color popover_fg_color #${c.fg};
+      @define-color dialog_bg_color #${c.bgAlt};
+      @define-color dialog_fg_color #${c.fg};
+      @define-color borders #${c.outline};
+      @define-color destructive_color #${c.error};
+      @define-color success_color #${c.sage};
+    '';
+  in {
+    enable = true;
+    theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
+    gtk3.extraCss = css;
+    gtk4.extraCss = css;
+  };
+
+  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+
   # ── Extra packages required by keybinds / scripts ────────────────────────────
 
   home.packages = with pkgs; [
