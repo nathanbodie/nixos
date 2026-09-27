@@ -84,4 +84,4 @@ The flake `nixosConfigurations` key **must match the hostname** so `nixos-rebuil
 
 ## Current State
 
-The repo currently has a single monolithic `configuration.nix` with everything for the home-pc. `hardware-configuration.nix` contains UUIDs and AMD/NVMe specifics for that machine. The flake only declares one output (`nixosConfigurations.nixos`). Home Manager is not yet wired in.
+The flake builds `home-pc` via `mkHost`, with Home Manager wired in. The desktop is Hyprland (Lua config in `dotfiles/hypr/hyprland.lua`) plus waybar, fuzzel, mako, hyprlock and swaybg, all themed from `modules/home/colors.nix`. Neovim config lives in `dotfiles/nvim/`. Both are linked into `~/.config` as out-of-store symlinks, so they can be edited without a rebuild.

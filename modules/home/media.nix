@@ -2,7 +2,6 @@
   home.packages = with pkgs; [
     zathura            # PDF / PostScript viewer
     imv                # image viewer (Wayland, keyboard-driven)
-    libreoffice-fresh  # docx / xlsx / pptx / odt / ods / odp
   ];
 
   # nvim is a terminal editor, so "open a text file" from a file manager needs
@@ -70,22 +69,8 @@
       "application/xml"                 = "nvim.desktop";
       "text/xml"                        = "nvim.desktop";
 
-      # ── LibreOffice: word processing -> Writer ──
-      "application/msword"                                                        = "writer.desktop";
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"   = "writer.desktop";
-      "application/vnd.oasis.opendocument.text"                                   = "writer.desktop";
-      "application/rtf"                                                           = "writer.desktop";
 
-      # ── LibreOffice: spreadsheets -> Calc ──
-      "application/vnd.ms-excel"                                                  = "calc.desktop";
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"         = "calc.desktop";
-      "application/vnd.oasis.opendocument.spreadsheet"                            = "calc.desktop";
-      "text/csv"                                                                  = "calc.desktop";
 
-      # ── LibreOffice: presentations -> Impress ──
-      "application/vnd.ms-powerpoint"                                             = "impress.desktop";
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = "impress.desktop";
-      "application/vnd.oasis.opendocument.presentation"                           = "impress.desktop";
     };
   };
 }

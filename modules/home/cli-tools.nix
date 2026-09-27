@@ -1,4 +1,4 @@
-{ pkgs, osConfig, ... }:
+{ pkgs, config, osConfig, ... }:
 let
   # Route diffs through a wrapper that drops ANSI colour, spools to a temp .diff
   # file (so filetype detection kicks in), and opens it in nvim read-only.
@@ -85,6 +85,12 @@ in {
       set-option -g status-position top
       set -ag terminal-overrides ",xterm-256color:RGB"
 
+      # Pass modified keys (Shift+Enter etc.) through as CSI-u so Claude Code
+      # and pi can tell them apart from plain Enter.
+      set -s extended-keys on
+      set -s extended-keys-format csi-u
+      set -as terminal-features 'xterm*:extkeys'
+
       unbind o
       bind o source-file ~/.config/tmux/tmux.conf
 
@@ -120,5 +126,11 @@ in {
     lazygit
     delta
     claude-code
+    nodejs
   ];
+
+  # Global npm installs go to a writable prefix instead of the Nix store.
+  # pi is installed this way: `npm i -g @mariozechner/pi-coding-agent`.
+  home.file.".npmrc".text = "prefix=${config.home.homeDirectory}/.npm-global\n";
+  home.sessionPath = [ "$HOME/.npm-global/bin" ];
 }

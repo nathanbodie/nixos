@@ -26,7 +26,7 @@
   users.users.nate = {
     isNormalUser = true;
     description = "nate";
-    extraGroups = [ "networkmanager" "wheel" "uinput" "input" "docker" ];
+    extraGroups = [ "networkmanager" "wheel" "uinput" "input" "docker" "i2c" ];
     shell = pkgs.zsh;
     packages = with pkgs; [];
   };
@@ -35,10 +35,6 @@
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
-    extra-substituters = [ "https://noctalia.cachix.org" ];
-    extra-trusted-public-keys = [
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-    ];
   };
 
   services.openssh.enable = true;

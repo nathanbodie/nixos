@@ -5,6 +5,13 @@
   };
   services.blueman.enable = true;
 
+  # DDC/CI access for external monitor brightness (ddcutil, used by eww).
+  hardware.i2c.enable = true;
+
+  # Secret Service provider; Proton VPN keeps its session in the keyring.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
+
   security.polkit.enable = true;
 
   systemd.user.services.hyprpolkitagent = {
@@ -53,29 +60,17 @@
     # terminals, browsers, comms → managed by HM (programs.ghostty, etc.)
     hyprcursor
     hyprshot
-    firefox
-    microsoft-edge
-    teams-for-linux
     nautilus
     yazi
-    qemu
-    quickemu
-    quickgui
-    spice
-    virt-viewer
     obsidian
     pavucontrol
     libnotify
-    zathura
-    imv
-    equibop
     fastfetch
     spotify
     inputs.rose-pine-hyprcursor.packages.${pkgs.system}.default
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     gimp
     inputs.helium.packages.${system}.default
-    fzf
     ripgrep
     slack
   ];
@@ -86,21 +81,4 @@
     clean.extraArgs = "--keep-since 4d --keep 3";
     flake = "${config.users.users.nate.home}/.config/nixos";
   };
-
-
-  services.ollama = {
-  enable = true;
-  package = pkgs.ollama-rocm;
-  host = "0.0.0.0";          # bind all interfaces; firewall restricts to tailnet
-  port = 11434;
-  loadModels = [ "qwen2.5:14b" ];
-  environmentVariables = {
-    OLLAMA_CONTEXT_LENGTH = "32768";
-    OLLAMA_FLASH_ATTENTION = "1";
-    OLLAMA_KV_CACHE_TYPE = "q8_0";
-    OLLAMA_KEEP_ALIVE = "30m";
-    };
-  };
-
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 11434 ];
 }

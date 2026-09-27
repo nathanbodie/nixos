@@ -23,6 +23,7 @@ in
     ../../modules/home/desktop.nix
     ../../modules/home/media.nix
     ../../modules/home/sync.nix
+    ../../modules/home/zen.nix
   ];
 
   home.username = "nate";
@@ -32,10 +33,7 @@ in
   home.enableNixpkgsReleaseCheck = false;
 
   home.packages = with pkgs; [
-    opencode
-    code-cursor  # Cursor desktop app (https://cursor.com)
     zk           # zettelkasten note CLI (https://github.com/zk-org/zk)
-    zoom-us
     clipssh
   ];
 }

@@ -1,0 +1,153 @@
+;; Popovers opened from waybar (see `eww-toggle` in modules/home/desktop.nix).
+;; Scripts run with this directory as their working directory.
+
+(deflisten audio
+  :initial '{"vol":0,"muted":false,"mic":0,"micMuted":false,"sinks":[],"sources":[]}'
+  "scripts/audio.sh listen")
+(deflisten net
+  :initial '{"wifi":false,"type":"","conn":"","vpn":false,"vpnName":""}'
+  "scripts/net.sh")
+(defpoll bt :interval "3s" :initial '{"on":false,"devs":""}' "scripts/bt.sh")
+(defpoll notifs :interval "3s" :initial '{"dnd":false,"items":[]}' "scripts/notifs.sh")
+;; Filled by eww-toggle when the control center opens; DDC reads are slow.
+(defvar bright "[]")
+(defvar vpn-busy false)
+
+;; ── Shared pieces ─────────────────────────────────────────────────────────────
+
+(defwidget heading [text]
+  (label :class "heading" :halign "start" :text text))
+
+(defwidget slider-row [icon muted value onmute onchange]
+  (box :class "row" :space-evenly false :spacing 8
+    (button :class "icon ${muted ? 'off' : ''}" :onclick onmute icon)
+    (scale :class "slider" :hexpand true :min 0 :max 101 :value value :onchange onchange)
+    (label :class "value" :text "${value}%")))
+
+(defwidget devices [kind items]
+  (box :class "devices" :orientation "v" :space-evenly false
+    (for d in items
+      (button :class "dev ${d.active ? 'active' : ''}"
+              :onclick "scripts/audio.sh default ${kind} '${d.name}'"
+        (label :halign "start" :limit-width 44 :text "${d.active ? '󰄬' : ' '} ${d.desc}")))))
+
+(defwidget tile [icon title sub active onclick ?manage]
+  (box :class "tile ${active ? 'on' : ''}" :space-evenly false :hexpand true
+    (button :class "tile-main" :hexpand true :onclick onclick
+      (box :orientation "v" :space-evenly false
+        (label :class "tile-title" :halign "start" :text "${icon}  ${title}")
+        (label :class "tile-sub" :halign "start" :limit-width 18 :text sub)))
+    (button :class "tile-more" :visible {manage != ""} :onclick manage "󰅂")))
+
+;; ── Volume popup ──────────────────────────────────────────────────────────────
+
+(defwidget volume-popup []
+  (box :class "popup volume" :orientation "v" :space-evenly false :spacing 10
+    (slider-row :icon {audio.muted ? "󰝟" : "󰕾"} :muted {audio.muted} :value {audio.vol}
+                :onmute "scripts/audio.sh mute sink"
+                :onchange "scripts/audio.sh vol sink {}")
+    (button :class "btn" :onclick "eww-toggle; pavucontrol &" "Manage devices")))
+
+;; ── Calendar + notification history ───────────────────────────────────────────
+
+(defwidget calendar-popup []
+  (box :class "popup calendar" :orientation "v" :space-evenly false :spacing 10
+    (calendar :class "cal" :show-week-numbers false)
+    (box :class "row" :space-evenly false :spacing 6
+      (heading :text "Notifications")
+      (box :hexpand true)
+      (button :class "btn" :onclick "scripts/notifs.sh clear" "clear")
+      (button :class "btn ${notifs.dnd ? 'on' : ''}" :onclick "scripts/notifs.sh dnd"
+        {notifs.dnd ? "󰂛 dnd" : "󰂚 dnd"}))
+    (scroll :vscroll true :hscroll false :height 240
+      (box :orientation "v" :space-evenly false :spacing 6
+        (label :class "dim" :visible {arraylength(notifs.items) == 0} :text "No notifications")
+        (for n in {notifs.items}
+          (box :class "notif" :orientation "v" :space-evenly false :spacing 2
+            (label :class "app" :halign "start" :text {n.app})
+            (label :class "summary" :halign "start" :xalign 0 :wrap true :text {n.summary})
+            (label :class "body" :halign "start" :xalign 0 :wrap true :visible {n.body != ""}
+                   :text {n.body})))))))
+
+;; ── Control center ────────────────────────────────────────────────────────────
+
+(defwidget control-center []
+  (box :class "popup cc" :orientation "v" :space-evenly false :spacing 10
+    (box :class "tiles" :spacing 8
+      (tile :icon {net.type == "ethernet" ? "󰈀" : net.wifi ? "󰖩" : "󰖪"}
+            :title "Wi-Fi"
+            :sub {net.conn != "" ? net.conn : net.wifi ? "not connected" : "off"}
+            :active {net.wifi}
+            :onclick "nmcli radio wifi ${net.wifi ? 'off' : 'on'}"
+            :manage "eww-toggle; nm-connection-editor &")
+      (tile :icon {bt.on ? "󰂯" : "󰂲"}
+            :title "Bluetooth"
+            :sub {bt.devs != "" ? bt.devs : bt.on ? "on" : "off"}
+            :active {bt.on}
+            :onclick "bluetoothctl power ${bt.on ? 'off' : 'on'}"
+            :manage "eww-toggle; blueman-manager &"))
+    (box :class "tiles" :spacing 8
+      (tile :icon "󰦝"
+            :title "Proton VPN"
+            :sub {vpn-busy ? "working…" : net.vpn ? net.vpnName : "off"}
+            :active {net.vpn}
+            :onclick "eww update vpn-busy=true; protonvpn ${net.vpn ? 'disconnect' : 'connect'} >/dev/null 2>&1; eww update vpn-busy=false"
+            :manage "eww-toggle; protonvpn-app &"))
+
+    (heading :text "Output")
+    (slider-row :icon {audio.muted ? "󰝟" : "󰕾"} :muted {audio.muted} :value {audio.vol}
+                :onmute "scripts/audio.sh mute sink"
+                :onchange "scripts/audio.sh vol sink {}")
+    (devices :kind "sink" :items {audio.sinks})
+
+    (heading :text "Input")
+    (slider-row :icon {audio.micMuted ? "󰍭" : "󰍬"} :muted {audio.micMuted} :value {audio.mic}
+                :onmute "scripts/audio.sh mute source"
+                :onchange "scripts/audio.sh vol source {}")
+    (devices :kind "source" :items {audio.sources})
+
+    (heading :text "Brightness")
+    (label :class "dim" :halign "start" :visible {arraylength(bright) == 0} :text "reading monitors…")
+    (for m in bright
+      (box :class "row" :space-evenly false :spacing 8
+        (label :class "icon" :text "󰃠")
+        (label :class "mon" :text {m.name})
+        (scale :class "slider" :hexpand true :min 0 :max 101 :value {m.value}
+               :onchange "scripts/brightness.sh set ${m.bus} {}")))))
+
+;; ── Windows ───────────────────────────────────────────────────────────────────
+
+(defwindow volume-popup
+  :monitor 0
+  :geometry (geometry :x "6px" :y "6px" :width "340px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (volume-popup))
+
+(defwindow calendar-popup
+  :monitor 0
+  :geometry (geometry :x "6px" :y "6px" :width "380px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (calendar-popup))
+
+(defwindow control-center
+  :monitor 0
+  :geometry (geometry :x "6px" :y "6px" :width "440px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (control-center))
+
+;; Transparent click-catcher behind the popovers, one per monitor (opened by
+;; eww-toggle). Non-exclusive, so it stops at the bar and bar clicks still work.
+(defwindow closer
+  :monitor 0
+  :geometry (geometry :width "100%" :height "100%" :anchor "top left")
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (eventbox :class "closer" :onclick "eww-toggle" :onrightclick "eww-toggle" :onmiddleclick "eww-toggle"
+    (box :hexpand true :vexpand true)))
