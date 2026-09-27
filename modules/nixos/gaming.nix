@@ -68,7 +68,7 @@ in
   };
   services.flatpak = {
     enable = true;
-    packages = [ "app.twintaillauncher.ttl" ];
+    packages = [ "app.twintaillauncher.ttl" "org.vinegarhq.Sober" ];
   };
 
   virtualisation.waydroid.enable = true;

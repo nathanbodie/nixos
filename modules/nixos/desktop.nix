@@ -86,4 +86,21 @@
     clean.extraArgs = "--keep-since 4d --keep 3";
     flake = "${config.users.users.nate.home}/.config/nixos";
   };
+
+
+  services.ollama = {
+  enable = true;
+  package = pkgs.ollama-rocm;
+  host = "0.0.0.0";          # bind all interfaces; firewall restricts to tailnet
+  port = 11434;
+  loadModels = [ "qwen2.5:14b" ];
+  environmentVariables = {
+    OLLAMA_CONTEXT_LENGTH = "32768";
+    OLLAMA_FLASH_ATTENTION = "1";
+    OLLAMA_KV_CACHE_TYPE = "q8_0";
+    OLLAMA_KEEP_ALIVE = "30m";
+    };
+  };
+
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 11434 ];
 }
