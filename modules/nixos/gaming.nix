@@ -87,6 +87,8 @@ in
     # Generic Wooting devices
     SUBSYSTEM=="hidraw", ATTRS{idVendor}=="31e3", MODE:="0660", GROUP="input", TAG+="uaccess"
     SUBSYSTEM=="usb", ATTRS{idVendor}=="31e3", MODE:="0660", GROUP="input", TAG+="uaccess"
+    # EPOMAKER Split65 (QMK): raw-HID interface 1 (usage page 0xFF60) only, for EPOMAKER Hub / VIA over WebHID
+    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="342d", ATTRS{idProduct}=="e4c6", ENV{ID_USB_INTERFACE_NUM}=="01", MODE:="0660", GROUP="input"
   '';
   systemd.services.joystickwake = {
     description = "Prevent sleep while a joystick is in use";
