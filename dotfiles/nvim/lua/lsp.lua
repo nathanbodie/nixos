@@ -1,10 +1,9 @@
--- Advertise blink.cmp's completion capabilities (resolve + additionalTextEdits)
--- to every server so auto-import completion items work.
+-- fix auto-import completion
 vim.lsp.config('*', {
   capabilities = require('blink.cmp').get_lsp_capabilities(),
 })
 
--- Lua
+-- lua
 vim.lsp.config('lua_ls', {
   cmd = { 'lua-language-server' },
   filetypes = { 'lua' },
@@ -17,13 +16,12 @@ vim.lsp.config('lua_ls', {
   },
 })
 
--- TypeScript / JavaScript
+-- typescript/javascript
 vim.lsp.config('ts_ls', {
   cmd = { 'typescript-language-server', '--stdio' },
   filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
   root_markers = { 'package.json', 'tsconfig.json', '.git' },
-  -- Fallback TS install for projects without a local `typescript` dependency.
-  -- The global `typescript` is 7.x (native port) and ships no tsserver.js.
+  -- fallback install for projects without a local TS dependency.
   init_options = {
     tsserver = {
       path = vim.fn.expand('~/.local/share/ts5/node_modules/typescript/lib/tsserver.js'),
@@ -31,7 +29,7 @@ vim.lsp.config('ts_ls', {
   },
 })
 
--- Rust
+-- rust
 vim.lsp.config('rust_analyzer', {
   cmd = { 'rust-analyzer' },
   filetypes = { 'rust' },
@@ -39,37 +37,55 @@ vim.lsp.config('rust_analyzer', {
   settings = {
     ['rust-analyzer'] = {
       cargo = { allFeatures = true },
-      checkOnSave = { command = 'clippy' },
+      checkOnSave = true,
+      check = { command = 'clippy' },
     },
   },
 })
 
--- Python
+-- python
 vim.lsp.config('basedpyright', {
   cmd = { 'basedpyright-langserver', '--stdio' },
   filetypes = { 'python' },
   root_markers = { 'pyproject.toml', 'setup.py', 'requirements.txt', '.git' },
 })
 
--- Odin
+-- odin
 vim.lsp.config('ols', {
   cmd = { 'ols' },
   filetypes = { 'odin' },
   root_markers = { 'ols.json', '.git' },
 })
 
--- C / C++
+-- c/c++
 vim.lsp.config('clangd', {
   cmd = { 'clangd' },
   filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
   root_markers = { 'compile_commands.json', 'compile_flags.txt', '.git' },
 })
 
--- Nix
+-- nix
 vim.lsp.config('nixd', {
   cmd = { 'nixd' },
   filetypes = { 'nix' },
   root_markers = { 'flake.nix', '.git' },
+  settings = {
+    nixd = {
+      formatting = {
+        command = { 'nixfmt' }, -- or { 'alejandra' }
+      },
+    },
+  },
+})
+
+-- typst
+vim.lsp.config('tinymist', {
+  cmd = { 'tinymist' },
+  filetypes = { 'typst' },
+  root_markers = { 'typst.toml', '.git' },
+  settings = {
+    formatterMode = 'typstyle',
+  },
 })
 
 vim.lsp.enable({
@@ -80,19 +96,10 @@ vim.lsp.enable({
   'ols',
   'clangd',
   'nixd',
+  'tinymist',
 })
 
--- Go-to-definition is NOT a Neovim default LSP keymap; add it (buffer-local so
--- it only overrides the built-in `gd` where a language server is attached).
-vim.api.nvim_create_autocmd('LspAttach', {
-  callback = function(ev)
-    local opts = { buffer = ev.buf }
-    vim.keymap.set('n', 'gd', require('telescope.builtin').lsp_definitions, opts)
-    vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
-  end,
-})
-
--- Re-run LSP attach for open buffers after direnv updates PATH,
+-- re-run LSP attach for open buffers after direnv updates PATH,
 -- so servers from a flake dev shell attach without :e
 vim.api.nvim_create_autocmd('User', {
   pattern = 'DirenvLoaded',
@@ -101,7 +108,7 @@ vim.api.nvim_create_autocmd('User', {
       if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == '' then
         local ft = vim.bo[buf].filetype
         if ft ~= '' then
-          -- Make `buf` the current buffer so ftplugin code that operates on
+          -- make `buf` the current buffer so ftplugin code that operates on
           -- buffer 0 (e.g. runtime markdown ftplugin's `vim.treesitter.start()`)
           -- acts on the right buffer, and scope by `pattern` so only this
           -- filetype's autocmds fire (never load markdown ftplugin on a nix buf).

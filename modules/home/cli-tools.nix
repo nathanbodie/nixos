@@ -1,4 +1,4 @@
-{ pkgs, config, osConfig, ... }:
+{ pkgs, lib, config, osConfig, ... }:
 let
   # Route diffs through a wrapper that drops ANSI colour, spools to a temp .diff
   # file (so filetype detection kicks in), and opens it in nvim read-only.
@@ -127,10 +127,35 @@ in {
     delta
     claude-code
     nodejs
+    pnpm
+    zig
+    typst
+
+    # Language servers / formatters for nvim (dotfiles/nvim/lua/lsp.lua)
+    lua-language-server
+    nixd
+    nixfmt
+    tinymist
   ];
 
   # Global npm installs go to a writable prefix instead of the Nix store.
-  # pi is installed this way: `npm i -g @mariozechner/pi-coding-agent`.
   home.file.".npmrc".text = "prefix=${config.home.homeDirectory}/.npm-global\n";
-  home.sessionPath = [ "$HOME/.npm-global/bin" ];
+
+  # Global pnpm installs live in PNPM_HOME; pnpm puts their commands in its bin/.
+  home.sessionVariables.PNPM_HOME = "${config.home.homeDirectory}/.local/share/pnpm";
+  home.sessionPath = [
+    "$HOME/.npm-global/bin"
+    "$HOME/.local/share/pnpm/bin"
+  ];
+
+  # Install pi globally with pnpm on switch, but only if it's missing, so a
+  # rebuild never needs the network once it's there. Update with `pnpm update -g`.
+  home.activation.installPi = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    export PNPM_HOME="${config.home.homeDirectory}/.local/share/pnpm"
+    export PATH="$PNPM_HOME/bin:${pkgs.nodejs}/bin:$PATH"
+    if [ ! -e "$PNPM_HOME/bin/pi" ]; then
+      run ${pkgs.pnpm}/bin/pnpm add -g @earendil-works/pi-coding-agent \
+        || echo "installPi: pnpm install failed (offline?); will retry next switch"
+    fi
+  '';
 }

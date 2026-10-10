@@ -70,5 +70,6 @@
     gamescope
     joystickwake
     lact
+    prismlauncher
   ];
 }

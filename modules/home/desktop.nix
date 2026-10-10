@@ -1,7 +1,7 @@
 { pkgs, config, ... }:
 let
   c = import ./colors.nix;
-  font = "JetBrainsMono Nerd Font";
+  font = "Maple Mono NL NF";
 
   # Out-of-store link so edits to the repo copy apply without a rebuild.
   dotfile = path: config.lib.file.mkOutOfStoreSymlink
@@ -411,7 +411,7 @@ in {
     enable = true;
     settings = {
       font-size      = 14;
-      font-family    = "JetBrainsMonoNL Nerd Font Mono";
+      font-family    = "Maple Mono NL NF";
       maximize       = true;
       theme          = "brown";
     };

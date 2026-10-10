@@ -30,6 +30,7 @@ local discord     = "equibop"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 hl.on("hyprland.start", function()
+    hl.exec_cmd("xrandr --output DP-2 --primary")
     hl.exec_cmd(terminal)
     hl.exec_cmd("swaybg -i " .. os.getenv("HOME") .. "/.config/hypr/wallpapers/A_Herefordshire_Lane.png -m fill")
     hl.exec_cmd(browser)

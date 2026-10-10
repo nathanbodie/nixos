@@ -68,9 +68,16 @@
     fastfetch
     spotify
     inputs.rose-pine-hyprcursor.packages.${pkgs.system}.default
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Upstream flake sets passthru.ffmpegSupport, but wrapFirefox reads withFFmpeg,
+    # so ffmpeg is left out and AAC/H.264 can't play (e.g. no audio on Twitter).
+    (wrapFirefox
+      (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.zen-browser-unwrapped.overrideAttrs (old: {
+        passthru = old.passthru // { withFFmpeg = true; };
+      }))
+      { pname = "zen-browser"; })
     gimp
     inputs.helium.packages.${system}.default
+    firefox
     ripgrep
     slack
   ];

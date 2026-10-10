@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 let
   c = import ./colors.nix;
-  font = "JetBrainsMono Nerd Font";
+  font = "Maple Mono NL NF";
 
   # Browser chrome: Zen's own palette variables plus the Firefox toolkit ones
   # it inherits, flattened to the desktop palette (no gradient, no rounding).

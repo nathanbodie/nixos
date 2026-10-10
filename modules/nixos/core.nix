@@ -56,6 +56,7 @@
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
     noto-fonts
+    maple-mono.NL-NF
   ];
 
   environment.systemPackages = with pkgs; [
